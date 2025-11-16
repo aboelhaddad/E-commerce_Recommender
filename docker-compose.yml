@@ -1,0 +1,55 @@
+version: "3.9"
+
+services:
+
+  # Database 
+  db:
+    image: postgres:15
+    container_name: recommender-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: recommender_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - recommender-net
+
+  # Backend 
+  backend:
+    build: ./backend
+    container_name: recommender-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    depends_on:
+      - db
+    volumes:
+      -  ./backend:/app
+    networks:
+      - recommender-net
+
+  # Frontend
+  frontend:
+    build: ./frontend
+    container_name: recommender-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - recommender-net
+
+# Shared Network & Volumes
+networks:
+  recommender-net:
+
+volumes:
+  db_data:
